@@ -1,0 +1,11 @@
+{
+  "method": "clip_vit_b32",
+  "family": "deep",
+  "n": 904,
+  "dim": 512,
+  "extract_seconds": 4.61,
+  "model_load_seconds": 5.75,
+  "ms_per_image": 5.09,
+  "device": "mps",
+  "input_hash": "31210ace327a1387"
+}

@@ -1,0 +1,11 @@
+{
+  "method": "color_hsv",
+  "family": "classic",
+  "n": 904,
+  "dim": 128,
+  "extract_seconds": 1.26,
+  "model_load_seconds": 0.0,
+  "ms_per_image": 1.39,
+  "device": "cpu",
+  "input_hash": "ea96c8e987c103d1"
+}

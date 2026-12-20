@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+transformers>=5.22
+sentencepiece
+protobuf
+pandas>=2.2
+pyarrow>=16
+numpy>=1.26
+Pillow>=10.4
+matplotlib>=3.9
+PyYAML>=6.0
+requests>=2.32
+scikit-image>=0.24
+scikit-learn>=1.5
+tqdm>=4.66
+streamlit>=1.38

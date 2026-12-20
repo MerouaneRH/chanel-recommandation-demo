@@ -1,0 +1,166 @@
+seed: 42
+dataset:
+  hf_id: DBQ/Chanel.Product.prices.Germany
+  parquet_url: https://huggingface.co/datasets/DBQ/Chanel.Product.prices.Germany/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet
+paths:
+  raw_parquet: data/raw/chanel_germany.parquet
+  images_dir: data/raw/images
+  image_manifest: data/raw/image_manifest.csv
+  products: data/processed/products.parquet
+  figures: reports/figures
+download:
+  workers: 16
+  timeout_s: 30
+  retries: 2
+  user_agent: Mozilla/5.0 (M2BD student project; dataset image cache)
+  max_image_bytes: 10000000
+image:
+  size: 224
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+  augment:
+    rotation_deg: 15
+    hflip_p: 0.5
+    jitter:
+      brightness: 0.2
+      contrast: 0.2
+      saturation: 0.2
+  dup_hash_max_distance: 4
+labels:
+  coarse: category1_code
+  fine: category2_code
+split:
+  test_size: 0.3
+  path: data/processed/split.csv
+cv:
+  n_splits: 5
+  path: data/processed/folds.csv
+vision:
+  artifacts: artifacts/vision
+  batch_size: 32
+  device: mps
+  classic:
+    size: 128
+    hsv_bins:
+    - 8
+    - 4
+    - 4
+    lbp:
+      points: 8
+      radius: 1
+    hog:
+      orientations: 9
+      pixels_per_cell: 16
+      cells_per_block: 2
+    gabor:
+      frequencies:
+      - 0.1
+      - 0.2
+      - 0.3
+      orientations: 4
+  deep:
+    resnet50:
+      weights: IMAGENET1K_V2
+    efficientnet_b0:
+      weights: IMAGENET1K_V1
+    clip_vit_b32:
+      hf_id: openai/clip-vit-base-patch32
+  finetune:
+    base: resnet50
+    min_class_size: 8
+    epochs: 8
+    lr_head: 0.001
+    lr_backbone: 0.0001
+    unfreeze: layer4
+evaluation:
+  k: 10
+  tsne_perplexity: 30
+nlp:
+  artifacts: artifacts/nlp
+  variants:
+  - title_clean
+  - text_enriched
+  batch_size: 32
+  sparse:
+    bow:
+      ngram_range:
+      - 1
+      - 1
+      min_df: 1
+    tfidf_word:
+      ngram_range:
+      - 1
+      - 2
+      min_df: 1
+      sublinear_tf: true
+    tfidf_char:
+      ngram_range:
+      - 3
+      - 5
+      min_df: 2
+      sublinear_tf: true
+  fasttext:
+    vector_size: 100
+    window: 5
+    min_count: 1
+    epochs: 50
+    min_n: 3
+    max_n: 5
+    sg: 1
+  transformers:
+    sbert_multilingual:
+      hf_id: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    mbert_mean:
+      hf_id: bert-base-multilingual-cased
+    clip_text:
+      hf_id: openai/clip-vit-base-patch32
+    mclip_text:
+      hf_id: sentence-transformers/clip-ViT-B-32-multilingual-v1
+  short_title_words: 3
+  queries_file: data/queries/text_queries.csv
+platform:
+  k: 10
+  image_methods:
+  - siglip2_image
+  text_methods:
+  - siglip2_text
+  combined_text_methods:
+  - siglip2_text
+  default_image_method: siglip2_image
+  default_text_method: siglip2_text
+  text_attributes: false
+  default_combined_text_method: siglip2_text
+  attribute_weight: 4.0
+  text_variant: text_enriched
+  fusion_norm: zscore
+  alpha_grid:
+  - 0.0
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+  - 0.6
+  - 0.7
+  - 0.8
+  - 0.9
+  - 1.0
+modern:
+  artifacts: artifacts/modern
+  siglip2:
+    hf_id: google/siglip2-base-patch16-256
+  dinov2:
+    hf_id: facebook/dinov2-base
+  qwen3_text:
+    hf_id: Qwen/Qwen3-Embedding-0.6B
+  qwen3vl:
+    hf_id: Qwen/Qwen3-VL-Embedding-2B
+  reranker:
+    hf_id: Qwen/Qwen3-Reranker-0.6B
+    top_n: 30
